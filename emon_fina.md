@@ -1,15 +1,73 @@
-# emon_fina module
-
 The `emon_fina` module facilitates the analysis and processing of time-series data, particularly from PhpFina file formats.
 
-#### Features
+## Installation
+
+he `emon_fina` module is part of the `emon-tools` package and offers flexible installation options tailored to various use cases. Depending on your requirements, you can choose to install the complete package or specific subsets of dependencies. Below are the available installation options:
+
+1. Install the Complete emon-tools Package
+
+To install the entire` emon-tools` package along with all dependencies, run the following command:
+
+```
+pip install emon-tools["all"]
+```
+Included Dependencies:
+- aiohttp
+- numpy
+- pandas
+- matplotlib
+
+**Tip**: This is the best option if you plan to use all features, including data manipulation and visualization.
+
+2. Default Installation for `emon_fina`
+
+If you only need the basic functionalities of emon_fina, you can install it with its minimal dependencies:
+
+```
+pip install emon-tools["fina"]
+```
+
+Included Dependencies:
+- numpy
+
+**Tip**: Choose this option if you need lightweight installations with basic numeric computation capabilities.
+
+3. For DataFrame and Time-Series Support
+
+To enable advanced time-series analysis with pandas DataFrames, use the following command:
+
+```
+pip install emon-tools["fina, time_series"]
+```
+
+Included Dependencies:
+- numpy
+- pandas
+
+**Tip**: Use this option if you work extensively with pandas for data manipulation and analysis.
+
+4. For Plotting and Visualization
+If you need to visualize time-series data using `matplotlib`, install the following:
+
+```
+pip install emon-tools["fina, plot"]
+```
+
+Included Dependencies:
+- numpy
+- pandas
+- matplotlib
+
+**Tip**: 
+
+## Features
 
 - Data Reading: Efficiently read data from PhpFina file formats.
 - Time-Series Analysis: Compute daily statistics such as min, max, mean, and more.
 - Filtering: Validate and filter data based on custom thresholds.
 - Utilities: Timestamp manipulation and interval computation tools.
 
-#### PhpFina File Structure
+## PhpFina File Structure
 
 PhpFina is a lightweight binary file format used by EmonCMS for storing time-series data. Each PhpFina feed consists of two files:
 
@@ -24,14 +82,14 @@ PhpFina is a lightweight binary file format used by EmonCMS for storing time-ser
     - `npoints`: The total number of data points, calculated as `data_size // 4` (where each data point is 4 bytes).
     - `end_tim`e: Computed as `start_time + npoints * interval - interval`.
 
-#### Usage Examples:
+## Usage Examples:
 
 The examples below demonstrate how to retrieve and analyze data from PhpFina timeseries .dat files. For additional examples, refer to the [`emon_fina`](https://github.com/vemonitor/emon_tools/blob/main/notebook/emon_fina.ipynb) Jupiter NoteBook.
 
 
-##### Retrieving data
+### Retrieving data
 
-###### 1. Initialize `FinaData`:
+#### 1. Initialize `FinaData`:
 
 This initializes the `FinaData` class, allowing you to interact with the time-series data files:
 
@@ -57,7 +115,7 @@ print(fdf.meta)
 # }
 ```
 
-##### 2. Retrieve Values:
+### 2. Retrieve Values:
 
 Retrieve specific ranges of data values from the `.dat` file based on time intervals or date ranges.
 
@@ -151,7 +209,7 @@ print(fdf.meta)
 # }
 ```
 
-##### 3. Plotting Data:
+### 3. Plotting Data:
 
 Visualize the retrieved time-series data:
 
@@ -161,9 +219,9 @@ from emon_tools.fina_plot import PlotData
 PlotData.plot(data=ts)
 ```
 
-##### Compute Daily Statistics
+### Compute Daily Statistics
 
-###### 1. Initialize `FinaStats`:
+#### 1. Initialize `FinaStats`:
 
 This initializes the  `FinaStats` class for statistical computations:
 
@@ -190,7 +248,7 @@ print(stats.meta)
 # }
 ```
 
-###### 2. Integrity Statistics:
+#### 2. Integrity Statistics:
 
 Analyze the integrity of the .dat file by computing the presence of valid and missing data:
 
@@ -201,7 +259,7 @@ daily_stats = stats.get_stats(stats_type=StatsType.INTEGRITY)
 
 <img src="https://github.com/vemonitor/emon_tools/blob/main/img/integrity_stats.png" with="100%">
 
-###### 3. Value Statistics:
+#### 3. Value Statistics:
 
 Compute daily statistics (e.g., min, max, mean) for data values:
 
@@ -212,7 +270,7 @@ daily_stats = stats.get_stats(stats_type=StatsType.VALUES)
 
 <img src="https://github.com/vemonitor/emon_tools/blob/main/img/values_stats.png" with="100%">
 
-###### 4. Filtered Value Statistics:
+#### 4. Filtered Value Statistics:
 
 Restrict statistical calculations to a specific value range:
 
@@ -227,7 +285,8 @@ daily_stats = stats.get_stats(
 
 <img src="https://github.com/vemonitor/emon_tools/blob/main/img/values_stats_limited.png" with="100%">
 
-###### 5. Windowed Statistics:
+#### 5. Windowed Statistics:
+
 Limit statistics to a specific time window:
 
 ```python
