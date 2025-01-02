@@ -115,7 +115,7 @@ print(fdf.meta)
 # }
 ```
 
-### 2. Retrieve Values:
+#### 2. Retrieve Values:
 
 Retrieve specific ranges of data values from the `.dat` file based on time intervals or date ranges.
 
@@ -209,7 +209,7 @@ print(fdf.meta)
 # }
 ```
 
-### 3. Plotting Data:
+#### 3. Plotting Data:
 
 Visualize the retrieved time-series data:
 
