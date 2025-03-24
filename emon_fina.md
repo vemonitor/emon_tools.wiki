@@ -97,7 +97,7 @@ This initializes the `FinaData` class, allowing you to interact with the time-se
 from emon_tools.emon_fina import FinaData
 
 fdf = FinaData(
-    feed_id=1,
+    file_name="1",
     data_dir="/path/to/phpfina/files
 )
 ```
@@ -111,23 +111,42 @@ print(fdf.meta)
 #     "interval": 10,
 #     "start_time": 1575981140,
 #     "npoints": 4551863,
-#     "end_time": 1621499760
+#     "end_time": 1621499760,
+#     "size": 18207452
 # }
 ```
 
 #### 2. Retrieve Values:
 
-Retrieve specific ranges of data values from the `.dat` file based on time intervals or date ranges.
+Extract data within defined time ranges from `.dat` files, accommodating various base recording intervals and output options. The format of the retrieved data depends on three factors:
 
-1. 1D NumPy Array by time window:
+1. The base interval at which data is recorded in the file
+2. The interval selected for data retrieval
+3. The chosen output type
+
+These factors determine whether the data is presented in its raw form, aggregated, or processed in other ways to meet specific analysis needs.
+
+1. **1D NumPy Array by time window**:
 
 Extract values starting from a specific timestamp and within a time window:
 
 ```python
+from emon_tools.emon_fina import FinaData
+from emon_tools.emon_fina.fina_models import FinaByTimeParamsModel
+from emon_tools.emon_fina.emon_fina import OutputType
+
+fdf = FinaData(
+    file_name="1",
+    data_dir="/path/to/phpfina/files"
+)
+
 values = fdf.get_fina_values(
-    start=fr.meta.start_time,
-    step=10,
-    window=8 * 24 * 3600
+    props=FinaByTimeParamsModel(
+        start_time=fdf.meta.start_time,
+        time_window=8 * 24 * 3600,
+        time_interval=10,
+        output_type=OutputType.VALUES
+    )
 )
 ```
 
@@ -136,10 +155,22 @@ values = fdf.get_fina_values(
 Extract values within a specific date range:
 
 ```python
-ts = fdf.get_fina_values_by_date(
-    start_date='2019-12-12 00:00:00',
-    end_date='2019-12-13 00:00:00',
-    step=10
+from emon_tools.emon_fina import FinaData
+from emon_tools.emon_fina.fina_models import FinaByDateRangeParamsModel
+from emon_tools.emon_fina.emon_fina import OutputType
+
+fdf = FinaData(
+    file_name="1",
+    data_dir="/path/to/phpfina/files"
+)
+
+ts = fdf.get_df_data_by_date_range(
+    props=FinaByDateRangeParamsModel(
+        start_date='2019-12-12 00:00:00',
+        end_date='2019-12-13 00:00:00',
+        time_interval=3600,
+        output_type=OutputType.VALUES
+    )
 )
 ```
 
@@ -148,10 +179,20 @@ ts = fdf.get_fina_values_by_date(
 Retrieve a 2D array containing timestamps and corresponding values:
 
 ```python
-ts = fdf.get_fina_time_series(
-    start=fr.meta.start_time,
-    step=10,
-    window=8 * 24 * 3600
+from emon_tools.emon_fina import FinaData
+from emon_tools.emon_fina.fina_models import FinaByTimeParamsModel
+from emon_tools.emon_fina.emon_fina import OutputType
+
+fdf = FinaData(
+    file_name="1",
+    data_dir="/path/to/phpfina/files"
+)
+
+ts = fdf.get_fina_values(
+    start_time=fr.meta.start_time,
+    time_interval=10,
+    time_window=8 * 24 * 3600,
+    output_type=OutputType.TIME_SERIES
 )
 ```
 
@@ -160,10 +201,22 @@ ts = fdf.get_fina_time_series(
 Retrieve a 2D array of timestamps and values for a specific date range:
 
 ```python
-ts = fdf.get_fina_time_series_by_date(
-    start_date='2019-12-12 00:00:00',
-    end_date='2019-12-13 00:00:00',
-    step=10
+from emon_tools.emon_fina import FinaData
+from emon_tools.emon_fina.fina_models import FinaByDateRangeParamsModel
+from emon_tools.emon_fina.emon_fina import OutputType
+
+fdf = FinaData(
+    file_name="1",
+    data_dir="/path/to/phpfina/files"
+)
+
+ts = fdf.get_data_by_date_range(
+    props=FinaByDateRangeParamsModel(
+        start_date='2019-12-12 00:00:00',
+        end_date='2019-12-13 00:00:00',
+        time_interval=10,
+        output_type=OutputType.TIME_SERIES
+    )
 )
 ```
 
@@ -175,24 +228,32 @@ Convert time-series data into a Pandas DataFrame for easier manipulation:
 
 ```python
 from emon_tools.fina_time_series import FinaDataFrame
+from emon_tools.emon_fina.fina_models import FinaByTimeParamsModel
+from emon_tools.emon_fina.emon_fina import OutputType
 
 fdf = FinaDataFrame(
-    feed_id=1,
-    data_dir="/path/to/phpfina/files
+    file_name="1",
+    data_dir="/path/to/phpfina/files"
 )
 
-ts = fdf.get_fina_df_time_series(
-    start=fdf.meta.start_time,
-    step=10,
-    window=8 * 24 * 3600
+ts = fdf.get_df_data(
+    props=FinaByTimeParamsModel(
+        start_time=fr.meta.start_time,
+        time_window=0,
+        time_interval=86400,
+        output_type=OutputType.TIME_SERIES
+    )
 )
 
 # Or by date_range
 
-ts = fdf.get_fina_time_series_by_date(
-    start_date='2019-12-12 00:00:00',
-    end_date='2019-12-13 00:00:00',
-    step=10
+ts = fdf.get_df_data_by_date_range(
+    props=FinaByDateRangeParamsModel(
+        start_date='2019-12-12 00:00:00',
+        end_date='2019-12-13 00:00:00',
+        time_interval=10,
+        output_type=OutputType.TIME_SERIES
+    )
 )
 ```
 
@@ -205,7 +266,8 @@ print(fdf.meta)
 #     "interval": 10,
 #     "start_time": 1575981140,
 #     "npoints": 4551863,
-#     "end_time": 1621499760
+#     "end_time": 1621499760,
+#     "size": 18207452
 # }
 ```
 
@@ -221,51 +283,64 @@ PlotData.plot(data=ts)
 
 ### Compute Daily Statistics
 
-#### 1. Initialize `FinaStats`:
-
-This initializes the  `FinaStats` class for statistical computations:
-
-```python
-from emon_tools.emon_fina import FinaStats
-from emon_tools.emon_fina import StatsType
-
-stats = FinaStats(
-    feed_id=1,
-    data_dir="/path/to/phpfina/files
-)
-```
-
-Access metadata of the .meta file:
-
-```python
-print(stats.meta)
-# Example Output:
-# {
-#     "interval": 10,
-#     "start_time": 1575981140,
-#     "npoints": 4551863,
-#     "end_time": 1621499760
-# }
-```
-
-#### 2. Integrity Statistics:
+#### 1. Retrieve file integrity statistics:
 
 Analyze the integrity of the .dat file by computing the presence of valid and missing data:
 
 ```python
-# Compute daily statistics
-daily_stats = stats.get_stats(stats_type=StatsType.INTEGRITY)
-```
+from emon_tools.emon_fina.fina_time_series import FinaDataFrame
+from emon_tools.emon_fina.emon_fina import OutputType
+from emon_tools.emon_fina.fina_plot import PlotStats
 
+# initialyse FinaDataFrame
+fr = FinaDataFrame(
+    file_name="1",
+    data_dir=DATA_DIR
+)
+
+# get file integrity statistics DataFrame
+df = fdf.get_fina_values(
+    start_time=fr.meta.start_time,
+    time_interval=86400,
+    time_window=0, # Get all values
+    output_type=OutputType.INTEGRITY
+)
+
+# Plot file integrity statistics
+
+PlotStats.plot_integrity(
+    data=df
+)
+```
 <img src="https://github.com/vemonitor/emon_tools/blob/main/img/integrity_stats.png" with="100%">
 
-#### 3. Value Statistics:
+#### 2. Value Statistics:
 
 Compute daily statistics (e.g., min, max, mean) for data values:
 
 ```python
-# Compute daily statistics
-daily_stats = stats.get_stats(stats_type=StatsType.VALUES)
+from emon_tools.emon_fina.fina_time_series import FinaDataFrame
+from emon_tools.emon_fina.emon_fina import OutputType
+from emon_tools.emon_fina.fina_plot import PlotStats
+
+# initialyse FinaDataFrame
+fr = FinaDataFrame(
+    file_name="1",
+    data_dir=DATA_DIR
+)
+
+# get daily statistics DataFrame
+df = fdf.get_fina_values(
+    start_time=fr.meta.start_time,
+    time_interval=86400,
+    time_window=0, # Get all values
+    output_type=OutputType.TIME_SERIES_MIN_MAX
+)
+
+# Plot daily statistics
+PlotStats.plot_values(
+    data=df
+)
 ```
 
 <img src="https://github.com/vemonitor/emon_tools/blob/main/img/values_stats.png" with="100%">
@@ -275,27 +350,31 @@ daily_stats = stats.get_stats(stats_type=StatsType.VALUES)
 Restrict statistical calculations to a specific value range:
 
 ```python
-# Compute daily statistics
-daily_stats = stats.get_stats(
-    stats_type=StatsType.VALUES,
+from emon_tools.emon_fina.fina_time_series import FinaDataFrame
+from emon_tools.emon_fina.emon_fina import OutputType
+from emon_tools.emon_fina.fina_plot import PlotStats
+
+# initialyse FinaDataFrame
+fr = FinaDataFrame(
+    file_name="1",
+    data_dir=DATA_DIR
+)
+
+# get daily statistics DataFrame
+df = fdf.get_fina_values(
+    start_time=fr.meta.start_time,
+    time_interval=86400,
+    time_window=0, # Get all values
+    max_value=50,
     min_value=-50,
-    max_value=50
+    output_type=OutputType.TIME_SERIES_MIN_MAX
+)
+
+# Plot daily statistics
+PlotStats.plot_values(
+    data=df
 )
 ```
 
 <img src="https://github.com/vemonitor/emon_tools/blob/main/img/values_stats_limited.png" with="100%">
 
-#### 5. Windowed Statistics:
-
-Limit statistics to a specific time window:
-
-```python
-# Compute daily statistics
-daily_stats = stats.get_stats(
-    start_time=1575981140,
-    steps_window=8 * 24 * 3600,
-    stats_type=StatsType.VALUES,
-    min_value=-50,
-    max_value=50
-)
-```
